@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="quiz.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Emilys+Candy&display=swap"
+      rel="stylesheet"
+    />
+    <title>Quiz da Aninha</title>
+  </head>
+  <body>
+    <div class="container">
+      <div class="subcontainer quiz-card">
+        <!-- Tela 1: Nome do amigo -->
+        <div id="tela-nome" class="etapa ativa">
+          <div class="texto">
+            <h1 id="titulo-quiz-atual" class="letras">Quiz da Aninha</h1>
+            <h2 class="letras">Qual o seu nome?</h2>
+          </div>
+
+          <input
+            id="input-nome"
+            class="campo-nome"
+            type="text"
+            maxlength="30"
+            placeholder="Digite seu nome..."
+            autocomplete="off"
+          />
+
+
+          <button id="btn-iniciar" class="botao-centro" type="button">
+            Começar Quiz
+          </button>
+
+          <a id="link-quiz-principal-inicio" class="link-sutil escondido" href="?">
+            Ir para o Quiz da Aninha
+          </a>
+        </div>
+
+        <!-- Tela 2: Pergunta + opções (2 a 6) + apenas botão Confirmar -->
+        <div id="tela-pergunta" class="etapa">
+          <div class="topo-quiz">
+            <span id="contador-pergunta" class="badge-quiz">Pergunta 1/1</span>
+            <span id="pontos-atuais" class="badge-quiz">0 pts</span>
+          </div>
+
+          <h2 id="enunciado-pergunta" class="letras pergunta-titulo"></h2>
+
+          <div id="grade-opcoes" class="grade-opcoes" data-qtd="4"></div>
+
+          <div id="feedback-resposta" class="feedback-resposta" aria-live="polite"></div>
+
+          <div class="rodape-acoes">
+            <button id="btn-confirmar" class="botao-centro" type="button" disabled>
+              Confirmar
+            </button>
+          </div>
+        </div>
+
+        <!-- Tela 3: Ranking final + opção de criar próprio quiz -->
+        <div id="tela-ranking" class="etapa">
+          <h1 class="letras">Ranking dos Amigos</h1>
+          <p id="resumo-jogador" class="resumo-jogador"></p>
+
+          <ol id="lista-ranking" class="lista-ranking"></ol>
+
+          <div class="acoes-ranking">
+            <button id="btn-jogar-novamente" class="botao-centro" type="button">
+              Jogar com outro nome
+            </button>
+            <button id="btn-abrir-criador" class="botao-centro botao-outline" type="button">
+              Criar meu próprio quiz
+            </button>
+            <a id="link-quiz-principal-rank" class="link-sutil escondido" href="?">
+              Voltar para o Quiz da Aninha
+            </a>
+          </div>
+        </div>
+
+        <!-- Tela 4: Criador de Quiz dinâmico (1 pergunta por vez) -->
+        <div id="tela-criar" class="etapa">
+          <h1 class="letras">Criar meu Quiz</h1>
+
+          <input
+            id="input-titulo-novo-quiz"
+            class="campo-nome"
+            type="text"
+            maxlength="50"
+            placeholder="Ex: Quiz do João"
+            autocomplete="off"
+          />
+
+          <div class="barra-criador">
+            <span id="indicador-pergunta-criador" class="badge-quiz">Pergunta 1 de 1</span>
+          </div>
+
+          <div id="palco-pergunta-criador" class="palco-pergunta-criador"></div>
+
+          <div class="navegacao-criador">
+            <button id="btn-perg-anterior" class="botao-pequeno" type="button">
+              ← Anterior
+            </button>
+            <button id="btn-add-pergunta" class="botao-pequeno" type="button">
+              + Nova pergunta
+            </button>
+            <button id="btn-perg-proxima" class="botao-pequeno" type="button">
+              Próxima →
+            </button>
+          </div>
+
+          <div id="box-link-criado" class="box-link-criado escondido">
+            <p>Quiz criado! Mande esse link pros seus amigos:</p>
+            <div class="linha-link">
+              <input id="input-link-gerado" class="campo-link" type="text" readonly />
+              <button id="btn-copiar-link" class="botao-pequeno" type="button">Copiar</button>
+            </div>
+            <div class="linha-compartilhar">
+              <a
+                id="btn-whatsapp-link"
+                class="botao-whatsapp"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Compartilhar no WhatsApp
+              </a>
+              <a id="btn-abrir-quiz-criado" class="link-sutil" href="#">Abrir quiz</a>
+            </div>
+          </div>
+
+          <div class="rodape-acoes">
+            <button id="btn-voltar-ranking" class="botao-centro botao-outline" type="button">
+              Voltar
+            </button>
+            <button id="btn-salvar-quiz" class="botao-centro" type="button">
+              Publicar Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="quiz.js"></script>
+  </body>
+</html>

@@ -1,0 +1,271 @@
+body,
+html {
+  width: 100%;
+  height: 100vh;
+  background-image: url('/img/fundo.jpeg');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+}
+
+.chewy-regular {
+  font-family: "Chewy", system-ui;
+  font-weight: 400;
+  font-style: normal;
+}
+.container {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.subcontainer {
+ background: linear-gradient(
+    145deg,
+    rgba(123, 44, 191, 0.42) 0%,
+    rgba(90, 24, 154, 0.34) 58%,
+    rgba(60, 9, 108, 0.45) 100%
+  );
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+
+  border: 1px solid rgba(243, 217, 255, 0.26);
+  border-radius: 22px;
+  box-shadow:
+    0 20px 45px rgba(10, 0, 24, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 70%;
+  border-radius: 20px;
+}
+
+.texto {
+  width: 80%;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  gap: 0;
+ 
+}
+
+.letras {
+    margin: 0;
+}
+h1{
+  font-family: "Emilys Candy", serif;
+  font-style: normal;
+  font-weight: 400;
+  color: #e7ecef;
+  font-size: 36px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+h2{
+    font-family: "Emilys Candy", serif;
+  font-style: normal;
+  font-weight: 400;
+  color: #e7ecef;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+/* ia */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Flex para alinhar o botão e a Kuromi deitada lado a lado */
+.acao-botao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Botão que entra pulando até o centro */
+.botao-centro {
+  padding: 16px 34px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #c77dff 0%, #9d4edd 52%, #6919c8 100%);
+  border: 2px solid rgba(243, 217, 255, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px rgba(157, 78, 221, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+
+  /* Sem fixed: entra pulando até o ponto exato que o flex definir */
+  animation: botaoEntraPulandoFlex 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes botaoEntraPulandoFlex {
+  0% {
+    transform: translate(-120vw, 0) scale(1, 1);
+  }
+  20% {
+    transform: translate(-72vw, -70px) scale(0.95, 1.06);
+  }
+  40% {
+    transform: translate(-48vw, 0) scale(1.12, 0.86);
+  }
+  60% {
+    transform: translate(-24vw, -48px) scale(0.96, 1.04);
+  }
+  78% {
+    transform: translate(-6vw, 0) scale(1.08, 0.9);
+  }
+  90% {
+    transform: translate(0, -16px) scale(0.99, 1.02);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+
+.botao-centro:hover {
+  filter: brightness(1.09);
+  box-shadow:
+    0 14px 28px rgba(199, 125, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.botao-centro:active {
+  filter: brightness(0.95);
+}
+
+/* Kuromi deitada ao lado do botão */
+/* Kuromi deitada bem em cima do botão, aparecendo quando ele chega */
+.kuromi-deitada {
+  position: absolute;
+  top: -28px;
+  right: -35px;
+  z-index: 3;
+  width: 68px;
+  height: auto;
+  display: block;
+  opacity: 0;
+  user-select: none;
+  pointer-events: none;
+  animation:
+    aparecerQuandoBotaoChega 0.45s ease-out 1.4s forwards,
+    respiroDeitada 2.8s ease-in-out 1.85s infinite;
+}
+
+@keyframes aparecerQuandoBotaoChega {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes respiroDeitada {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.02, 0.98);
+  }
+}
+
+.kuromi-pulando {
+  position: fixed;
+  top: calc(55% + 95px);
+  left: -140px;
+  z-index: 10000;
+  width: 135px;
+  height: auto;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+
+  /* Calibre aqui olhando o seu Kuromi.gif na tela */
+  --tempo-travessia: 3.6s;
+  --delay-botão: 1.4s;
+
+  animation:
+    pularAtravessando var(--tempo-travessia) linear var(--delay-botão) infinite,
+    visibilidadeLoop var(--tempo-travessia) linear var(--delay-botão) infinite;
+}
+
+.kuromi-pulando img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+}
+
+@keyframes pularAtravessando {
+  0% {
+    left: -140px;
+    transform: translate(-50%, -50%) translateY(0) scale(1.02, 0.98);
+  }
+  12.5% {
+    left: -2%;
+    transform: translate(-50%, -50%) translateY(-24px) scale(0.99, 1.01);
+  }
+  25% {
+    left: 14%;
+    transform: translate(-50%, -50%) translateY(0) scale(1.02, 0.98);
+  }
+  37.5% {
+    left: 30%;
+    transform: translate(-50%, -50%) translateY(-24px) scale(0.99, 1.01);
+  }
+  50% {
+    left: 46%;
+    transform: translate(-50%, -50%) translateY(0) scale(1.02, 0.98);
+  }
+  62.5% {
+    left: 62%;
+    transform: translate(-50%, -50%) translateY(-24px) scale(0.99, 1.01);
+  }
+  75% {
+    left: 78%;
+    transform: translate(-50%, -50%) translateY(0) scale(1.02, 0.98);
+  }
+  87.5% {
+    left: 96%;
+    transform: translate(-50%, -50%) translateY(-24px) scale(0.99, 1.01);
+  }
+  100% {
+    left: calc(100vw + 160px);
+    transform: translate(-50%, -50%) translateY(0) scale(1.02, 0.98);
+  }
+}
+
+@keyframes visibilidadeLoop {
+  0% {
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
