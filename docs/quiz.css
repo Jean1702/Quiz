@@ -11,7 +11,7 @@ body {
   background-color: #240046;
   font-family: system-ui, -apple-system, sans-serif;
   color: #ffffff;
-   background-image: url('/img/fundo.jpeg');
+   background-image: url('img/fundo.jpeg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
