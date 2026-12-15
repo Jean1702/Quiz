@@ -1,15 +1,42 @@
-body,
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 html {
   width: 100%;
-  height: 100vh;
-  background-image: url('img/fundo.jpeg');
+  height: 100%;
+  background-color: #240046;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+body {
+  width: 100%;
+  min-height: 100dvh;
+  background-color: transparent;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Fundo fixo sem bug de zoom no mobile */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("img/fundo.jpeg");
   background-size: cover;
   background-position: center;
-  display: flex;
-
-  flex-direction: column;
-  padding: 0;
-  margin: 0;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transform: translateZ(0);
 }
 
 .chewy-regular {
@@ -17,16 +44,21 @@ html {
   font-weight: 400;
   font-style: normal;
 }
+
 .container {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  overflow: hidden;
 }
+
 .subcontainer {
- background: linear-gradient(
+  background: linear-gradient(
     145deg,
     rgba(123, 44, 191, 0.42) 0%,
     rgba(90, 24, 154, 0.34) 58%,
@@ -34,7 +66,6 @@ html {
   );
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
-
   border: 1px solid rgba(243, 217, 255, 0.26);
   border-radius: 22px;
   box-shadow:
@@ -42,27 +73,28 @@ html {
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
   color: #ffffff;
   width: 90%;
+  max-width: 520px;
+  height: 70dvh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 70%;
-  border-radius: 20px;
+  gap: 24px;
 }
 
 .texto {
-  width: 80%;
+  width: 85%;
   display: flex;
   flex-direction: column;
   justify-content: start;
   gap: 0;
- 
 }
 
 .letras {
-    margin: 0;
+  margin: 0;
 }
-h1{
+
+h1 {
   font-family: "Emilys Candy", serif;
   font-style: normal;
   font-weight: 400;
@@ -71,21 +103,14 @@ h1{
   margin-bottom: 10px;
   text-align: center;
 }
-h2{
-    font-family: "Emilys Candy", serif;
+
+h2 {
+  font-family: "Emilys Candy", serif;
   font-style: normal;
   font-weight: 400;
   color: #e7ecef;
   margin-bottom: 10px;
   text-align: center;
-}
-
-/* ia */
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 /* Flex para alinhar o botão e a Kuromi deitada lado a lado */
@@ -110,8 +135,6 @@ h2{
     0 10px 24px rgba(157, 78, 221, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
-
-  /* Sem fixed: entra pulando até o ponto exato que o flex definir */
   animation: botaoEntraPulandoFlex 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -150,7 +173,6 @@ h2{
   filter: brightness(0.95);
 }
 
-/* Kuromi deitada ao lado do botão */
 /* Kuromi deitada bem em cima do botão, aparecendo quando ele chega */
 .kuromi-deitada {
   position: absolute;
@@ -161,7 +183,6 @@ h2{
   height: auto;
   display: block;
   opacity: 0;
-  user-select: none;
   pointer-events: none;
   animation:
     aparecerQuandoBotaoChega 0.45s ease-out 1.4s forwards,
@@ -180,7 +201,8 @@ h2{
 }
 
 @keyframes respiroDeitada {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0) scale(1, 1);
   }
   50% {
@@ -196,22 +218,19 @@ h2{
   width: 135px;
   height: auto;
   opacity: 0;
+  pointer-events: none;
   transform: translate(-50%, -50%);
-
-  /* Calibre aqui olhando o seu Kuromi.gif na tela */
   --tempo-travessia: 3.6s;
-  --delay-botão: 1.4s;
-
+  --delay-botao: 1.4s;
   animation:
-    pularAtravessando var(--tempo-travessia) linear var(--delay-botão) infinite,
-    visibilidadeLoop var(--tempo-travessia) linear var(--delay-botão) infinite;
+    pularAtravessando var(--tempo-travessia) linear var(--delay-botao) infinite,
+    visibilidadeLoop var(--tempo-travessia) linear var(--delay-botao) infinite;
 }
 
 .kuromi-pulando img {
   display: block;
   width: 100%;
   height: auto;
-  user-select: none;
   pointer-events: none;
 }
 

@@ -2,7 +2,11 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="quiz.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10,6 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Emilys+Candy&display=swap"
       rel="stylesheet"
     />
+    <link rel="icon" type="image/png" href="img/kuromi_icon.png" />
     <title>Quiz da Aninha</title>
   </head>
   <body>
@@ -31,7 +36,6 @@
             autocomplete="off"
           />
 
-
           <button id="btn-iniciar" class="botao-centro" type="button">
             Começar Quiz
           </button>
@@ -41,11 +45,22 @@
           </a>
         </div>
 
-        <!-- Tela 2: Pergunta + opções (2 a 6) + apenas botão Confirmar -->
+        <!-- Tela 2: Pergunta + opções (2 a 6) + botão Confirmar -->
         <div id="tela-pergunta" class="etapa">
           <div class="topo-quiz">
             <span id="contador-pergunta" class="badge-quiz">Pergunta 1/1</span>
-            <span id="pontos-atuais" class="badge-quiz">0 pts</span>
+            <div class="topo-quiz-direita">
+              <span id="pontos-atuais" class="badge-quiz">0 pts</span>
+              <button
+                id="btn-mute"
+                class="btn-mute"
+                type="button"
+                aria-label="Silenciar música"
+                title="Silenciar música"
+              >
+                🔊
+              </button>
+            </div>
           </div>
 
           <h2 id="enunciado-pergunta" class="letras pergunta-titulo"></h2>
@@ -81,21 +96,34 @@
           </div>
         </div>
 
-        <!-- Tela 4: Criador de Quiz dinâmico (1 pergunta por vez) -->
+        <!-- Tela 4: Criador de Quiz dinâmico (UI/UX amigável) -->
         <div id="tela-criar" class="etapa">
-          <h1 class="letras">Criar meu Quiz</h1>
+          <div class="cabecalho-criador">
+            <h1 class="letras">Criar meu Quiz</h1>
+            <p class="subtitulo-criador">
+              Dê um nome, adicione suas perguntas e compartilhe o link!
+            </p>
+          </div>
 
-          <input
-            id="input-titulo-novo-quiz"
-            class="campo-nome"
-            type="text"
-            maxlength="50"
-            placeholder="Ex: Quiz do João"
-            autocomplete="off"
-          />
+          <div class="grupo-campo">
+            <label for="input-titulo-novo-quiz" class="rotulo-campo">
+              1. Nome do seu quiz
+            </label>
+            <input
+              id="input-titulo-novo-quiz"
+              class="campo-nome"
+              type="text"
+              maxlength="50"
+              placeholder="Ex: Quiz do João"
+              autocomplete="off"
+            />
+          </div>
 
           <div class="barra-criador">
             <span id="indicador-pergunta-criador" class="badge-quiz">Pergunta 1 de 1</span>
+            <button id="btn-add-pergunta" class="botao-pequeno botao-destaque" type="button">
+              + Nova pergunta
+            </button>
           </div>
 
           <div id="palco-pergunta-criador" class="palco-pergunta-criador"></div>
@@ -103,9 +131,6 @@
           <div class="navegacao-criador">
             <button id="btn-perg-anterior" class="botao-pequeno" type="button">
               ← Anterior
-            </button>
-            <button id="btn-add-pergunta" class="botao-pequeno" type="button">
-              + Nova pergunta
             </button>
             <button id="btn-perg-proxima" class="botao-pequeno" type="button">
               Próxima →
@@ -132,7 +157,7 @@
             </div>
           </div>
 
-          <div class="rodape-acoes">
+          <div class="rodape-acoes rodape-criador">
             <button id="btn-voltar-ranking" class="botao-centro botao-outline" type="button">
               Voltar
             </button>

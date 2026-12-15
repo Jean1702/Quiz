@@ -1,4 +1,14 @@
-const SUPABASE_URL = 'https://bgdxubdogdoaouubrhpd.supabase.co';
+// Redireciona para o index.html sempre que a página for recarregada
+(function redirecionarSeRecarregou() {
+  const navEntry = performance.getEntriesByType?.("navigation")?.[0];
+  const ehReload =
+    navEntry?.type === "reload" || performance.navigation?.type === 1;
+  if (ehReload) {
+    window.location.replace("index.html");
+  }
+})();
+
+const SUPABASE_URL = "https://bgdxubdogdoaouubrhpd.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_JGRkLleG3zvaAa_La3eOeA_KysNAalY";
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -21,6 +31,7 @@ const linkPrincipalRank = document.getElementById("link-quiz-principal-rank");
 
 const contadorPergunta = document.getElementById("contador-pergunta");
 const pontosAtuais = document.getElementById("pontos-atuais");
+const btnMute = document.getElementById("btn-mute");
 const enunciadoPergunta = document.getElementById("enunciado-pergunta");
 const gradeOpcoes = document.getElementById("grade-opcoes");
 const feedbackResposta = document.getElementById("feedback-resposta");
@@ -115,10 +126,20 @@ let filaMusicasQuiz = [];
 let indiceMusicaQuiz = 0;
 let musicaAtivaNoQuiz = false;
 
+function atualizarBotaoMute() {
+  if (!btnMute) return;
+  const silenciado = audioQuiz.muted;
+  btnMute.textContent = silenciado ? "🔇" : "🔊";
+  btnMute.classList.toggle("silenciado", silenciado);
+  btnMute.setAttribute("aria-label", silenciado ? "Ativar música" : "Silenciar música");
+  btnMute.title = silenciado ? "Ativar música" : "Silenciar música";
+}
+
 function iniciarPlaylistQuiz() {
   filaMusicasQuiz = embaralharArray(PLAYLIST_AUDIO);
   indiceMusicaQuiz = 0;
   musicaAtivaNoQuiz = true;
+  atualizarBotaoMute();
 }
 
 function tocarMusicaDaPergunta() {
@@ -164,6 +185,7 @@ function mostrarTela(nomeTela) {
   if (telas[nomeTela]) {
     telas[nomeTela].classList.add("ativa");
   }
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function escaparHtml(texto) {
@@ -172,7 +194,6 @@ function escaparHtml(texto) {
   return div.innerHTML;
 }
 
-// Sempre carrega o Quiz da Aninha por padrão, ou o ?quiz=slug se informado na URL
 async function carregarQuizDaUrl() {
   const params = new URLSearchParams(window.location.search);
   const slugUrl = params.get("quiz");
@@ -272,6 +293,7 @@ function renderizarPergunta() {
       img.className = "opcao-img";
       img.src = opcao.imagem_url;
       img.alt = opcao.texto || "Opção de imagem";
+      img.draggable = false;
       botao.appendChild(img);
     }
 
@@ -294,6 +316,7 @@ function renderizarPergunta() {
 
     gradeOpcoes.appendChild(botao);
   });
+
   tocarMusicaDaPergunta();
   mostrarTela("pergunta");
 }
@@ -335,14 +358,13 @@ async function confirmarResposta() {
   });
 
   if (data.acertou) {
-    feedbackResposta.textContent = "Acertou!! ✨";
+    feedbackResposta.textContent = "EBAAAA!! ✨";
     feedbackResposta.className = "feedback-resposta certo";
   } else {
-    feedbackResposta.textContent = "Ops, errou essa!! 💜";
+    feedbackResposta.textContent = "Tadinho(a)!! 💜";
     feedbackResposta.className = "feedback-resposta errado";
   }
 
-  // Avança automaticamente para a próxima pergunta ou para o ranking
   setTimeout(async () => {
     if (!ehUltima) {
       estado.indiceAtual += 1;
@@ -361,6 +383,7 @@ async function carregarEExibirRanking() {
   if (error) {
     console.error(error);
     listaRanking.innerHTML = `<li class="item-ranking"><span>Não foi possível carregar o ranking.</span></li>`;
+    pararMusicaQuiz();
     mostrarTela("ranking");
     return;
   }
@@ -384,11 +407,12 @@ async function carregarEExibirRanking() {
     `;
     listaRanking.appendChild(li);
   });
+
   pararMusicaQuiz();
   mostrarTela("ranking");
 }
 
-/* ===== Criador de Quiz Dinâmico (1 pergunta por vez) ===== */
+/* ===== Criador de Quiz Dinâmico (UI/UX amigável) ===== */
 function criarOpcaoVazia(correta = false) {
   return { texto: "", imagem_url: "", eh_correta: correta };
 }
@@ -409,7 +433,7 @@ function sincronizarPerguntaAtualDoDom() {
     pergunta.enunciado = inputEnunciado.value;
   }
 
-  const linhas = [...palcoPerguntaCriador.querySelectorAll(".linha-opcao-criador")];
+  const linhas = [...palcoPerguntaCriador.querySelectorAll(".card-opcao-criador")];
   if (linhas.length) {
     pergunta.opcoes = linhas.map((linha) => ({
       texto: linha.querySelector(".input-op-texto").value,
@@ -439,66 +463,99 @@ function renderizarEtapaCriador() {
   palcoPerguntaCriador.innerHTML = `
     <div class="bloco-pergunta-criador">
       <div class="topo-bloco-criador">
-        <span class="badge-pergunta-criador">Pergunta ${idx + 1}</span>
+        <label class="rotulo-campo">2. Escreva a pergunta ${idx + 1}</label>
         ${
           total > 1
-            ? `<button type="button" class="botao-pequeno btn-rem-perg">Excluir pergunta</button>`
+            ? `<button type="button" class="botao-pequeno botao-perigo btn-rem-perg">Excluir</button>`
             : ""
         }
       </div>
+
       <input
         type="text"
         class="campo-criador input-enunciado"
         placeholder="Ex: Qual minha cor favorita?"
         value="${escaparHtml(pergunta.enunciado)}"
       />
+
+      <div class="rotulo-opcoes-topo">
+        <span class="rotulo-campo">3. Opções de resposta</span>
+        <span class="dica-correta">Toque na bolinha da certa</span>
+      </div>
+
       <div class="lista-opcoes-criador"></div>
+
       <div class="acoes-bloco-criador">
-        <span class="dica-correta">Marque a bolinha da resposta certa</span>
-        <button type="button" class="botao-pequeno btn-add-op">+ Opção (até 6)</button>
+        <button
+          type="button"
+          class="botao-pequeno btn-add-op"
+          ${pergunta.opcoes.length >= MAX_OPCOES ? "disabled" : ""}
+        >
+          + Adicionar opção (${pergunta.opcoes.length}/${MAX_OPCOES})
+        </button>
       </div>
     </div>
   `;
 
   const listaOpcoes = palcoPerguntaCriador.querySelector(".lista-opcoes-criador");
 
-  pergunta.opcoes.forEach((op) => {
-    const linha = document.createElement("div");
-    linha.className = "linha-opcao-criador" + (op.eh_correta ? " opcao-marcada-correta" : "");
-    linha.innerHTML = `
-      <input type="radio" class="radio-correta" name="${nomeRadio}" ${op.eh_correta ? "checked" : ""} title="Marcar como correta" />
-      <input type="text" class="campo-criador input-op-texto" placeholder="Texto da opção" value="${escaparHtml(op.texto)}" />
-      <input type="url" class="campo-criador input-op-img" placeholder="URL da imagem (opcional)" value="${escaparHtml(op.imagem_url)}" />
-      <button type="button" class="botao-pequeno btn-rem-op" title="Remover opção">✕</button>
+  pergunta.opcoes.forEach((op, opIndex) => {
+    const card = document.createElement("div");
+    card.className = "card-opcao-criador" + (op.eh_correta ? " opcao-marcada-correta" : "");
+    card.innerHTML = `
+      <div class="topo-opcao-criador">
+        <label class="label-correta">
+          <input type="radio" class="radio-correta" name="${nomeRadio}" ${op.eh_correta ? "checked" : ""} />
+          <span>${op.eh_correta ? "✓ Resposta certa" : `Opção ${opIndex + 1}`}</span>
+        </label>
+        ${
+          pergunta.opcoes.length > 2
+            ? `<button type="button" class="btn-rem-op" title="Remover opção">✕</button>`
+            : ""
+        }
+      </div>
+      <input
+        type="text"
+        class="campo-criador input-op-texto"
+        placeholder="Digite o texto da opção..."
+        value="${escaparHtml(op.texto)}"
+      />
+      <input
+        type="url"
+        class="campo-criador campo-url-opcional input-op-img"
+        placeholder="Link da imagem (opcional)"
+        value="${escaparHtml(op.imagem_url)}"
+      />
     `;
 
-    const radio = linha.querySelector(".radio-correta");
-    radio.addEventListener("change", () => {
+    card.querySelector(".radio-correta").addEventListener("change", () => {
       sincronizarPerguntaAtualDoDom();
       renderizarEtapaCriador();
     });
 
-    linha.querySelector(".input-op-texto").addEventListener("input", (e) => {
+    card.querySelector(".input-op-texto").addEventListener("input", (e) => {
       op.texto = e.target.value;
     });
 
-    linha.querySelector(".input-op-img").addEventListener("input", (e) => {
+    card.querySelector(".input-op-img").addEventListener("input", (e) => {
       op.imagem_url = e.target.value;
     });
 
-    linha.querySelector(".btn-rem-op").addEventListener("click", () => {
-      sincronizarPerguntaAtualDoDom();
-      if (pergunta.opcoes.length <= 2) return;
-      const opIdx = [...listaOpcoes.children].indexOf(linha);
-      const eraCorreta = pergunta.opcoes[opIdx]?.eh_correta;
-      pergunta.opcoes.splice(opIdx, 1);
-      if (eraCorreta && pergunta.opcoes[0]) {
-        pergunta.opcoes[0].eh_correta = true;
-      }
-      renderizarEtapaCriador();
-    });
+    const btnRemOp = card.querySelector(".btn-rem-op");
+    if (btnRemOp) {
+      btnRemOp.addEventListener("click", () => {
+        sincronizarPerguntaAtualDoDom();
+        if (pergunta.opcoes.length <= 2) return;
+        const eraCorreta = pergunta.opcoes[opIndex]?.eh_correta;
+        pergunta.opcoes.splice(opIndex, 1);
+        if (eraCorreta && pergunta.opcoes[0]) {
+          pergunta.opcoes[0].eh_correta = true;
+        }
+        renderizarEtapaCriador();
+      });
+    }
 
-    listaOpcoes.appendChild(linha);
+    listaOpcoes.appendChild(card);
   });
 
   palcoPerguntaCriador.querySelector(".input-enunciado").addEventListener("input", (e) => {
@@ -608,6 +665,13 @@ async function salvarNovoQuiz() {
 }
 
 /* ===== Eventos ===== */
+if (btnMute) {
+  btnMute.addEventListener("click", () => {
+    audioQuiz.muted = !audioQuiz.muted;
+    atualizarBotaoMute();
+  });
+}
+
 if (btnPergAnterior) {
   btnPergAnterior.addEventListener("click", () => {
     sincronizarPerguntaAtualDoDom();
@@ -677,7 +741,7 @@ if (btnIniciar) {
       estado.pontuacao = 0;
       estado.respondida = false;
 
-     iniciarPlaylistQuiz();
+      iniciarPlaylistQuiz();
       renderizarPergunta();
     } catch (err) {
       console.error(err);
@@ -725,7 +789,6 @@ if (btnWhatsappLink) {
   });
 }
 
-// Inicializa sempre carregando o Quiz da Aninha (ou o ?quiz= da URL)
 carregarQuizDaUrl().catch((err) => {
   console.error("Erro ao carregar quiz:", err);
 });
