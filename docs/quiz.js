@@ -11,7 +11,10 @@
 const SUPABASE_URL = "https://bgdxubdogdoaouubrhpd.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_JGRkLleG3zvaAa_La3eOeA_KysNAalY";
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+);
 
 const MAX_OPCOES = 6;
 const TEMPO_FEEDBACK_MS = 1300;
@@ -26,7 +29,9 @@ const telas = {
 const tituloQuizAtual = document.getElementById("titulo-quiz-atual");
 const inputNome = document.getElementById("input-nome");
 const btnIniciar = document.getElementById("btn-iniciar");
-const linkPrincipalInicio = document.getElementById("link-quiz-principal-inicio");
+const linkPrincipalInicio = document.getElementById(
+  "link-quiz-principal-inicio",
+);
 const linkPrincipalRank = document.getElementById("link-quiz-principal-rank");
 
 const contadorPergunta = document.getElementById("contador-pergunta");
@@ -43,7 +48,9 @@ const btnJogarNovamente = document.getElementById("btn-jogar-novamente");
 const btnAbrirCriador = document.getElementById("btn-abrir-criador");
 
 const inputTituloNovoQuiz = document.getElementById("input-titulo-novo-quiz");
-const indicadorPerguntaCriador = document.getElementById("indicador-pergunta-criador");
+const indicadorPerguntaCriador = document.getElementById(
+  "indicador-pergunta-criador",
+);
 const palcoPerguntaCriador = document.getElementById("palco-pergunta-criador");
 const btnPergAnterior = document.getElementById("btn-perg-anterior");
 const btnAddPergunta = document.getElementById("btn-add-pergunta");
@@ -131,7 +138,10 @@ function atualizarBotaoMute() {
   const silenciado = audioQuiz.muted;
   btnMute.textContent = silenciado ? "🔇" : "🔊";
   btnMute.classList.toggle("silenciado", silenciado);
-  btnMute.setAttribute("aria-label", silenciado ? "Ativar música" : "Silenciar música");
+  btnMute.setAttribute(
+    "aria-label",
+    silenciado ? "Ativar música" : "Silenciar música",
+  );
   btnMute.title = silenciado ? "Ativar música" : "Silenciar música";
 }
 
@@ -192,6 +202,31 @@ function escaparHtml(texto) {
   const div = document.createElement("div");
   div.textContent = texto ?? "";
   return div.innerHTML;
+}
+
+function obterChaveDispositivoQuiz(quiz) {
+  const identificador = quiz?.slug || quiz?.id || "principal";
+  return `quiz_aninha_concluido_${identificador}`;
+}
+
+function lerRegistroDispositivo(quiz) {
+  try {
+    const bruto = localStorage.getItem(obterChaveDispositivoQuiz(quiz));
+    return bruto ? JSON.parse(bruto) : null;
+  } catch {
+    return null;
+  }
+}
+
+function salvarRegistroDispositivo(quiz, dados) {
+  try {
+    localStorage.setItem(
+      obterChaveDispositivoQuiz(quiz),
+      JSON.stringify(dados),
+    );
+  } catch (err) {
+    console.warn("Não foi possível salvar no localStorage:", err);
+  }
 }
 
 async function carregarQuizDaUrl() {
@@ -256,9 +291,11 @@ async function carregarPerguntas(quizId) {
 
   return perguntas.map((p) => ({
     ...p,
-    opcoes: (opcoes || [])
-      .filter((o) => o.pergunta_id === p.id)
-      .slice(0, MAX_OPCOES),
+    opcoes: embaralharArray(
+      (opcoes || [])
+        .filter((o) => o.pergunta_id === p.id)
+        .slice(0, MAX_OPCOES)
+    ),
   }));
 }
 
@@ -352,7 +389,10 @@ async function confirmarResposta() {
 
     if (btn.dataset.opcaoId === data.certa_id) {
       btn.classList.add("correta");
-    } else if (btn.dataset.opcaoId === estado.opcaoSelecionadaId && !data.acertou) {
+    } else if (
+      btn.dataset.opcaoId === estado.opcaoSelecionadaId &&
+      !data.acertou
+    ) {
       btn.classList.add("errada");
     }
   });
@@ -376,6 +416,12 @@ async function confirmarResposta() {
 }
 
 async function carregarEExibirRanking() {
+  salvarRegistroDispositivo(estado.quizAtual, {
+    jogadorId: estado.jogadorId,
+    nomeJogador: estado.nomeJogador,
+    pontuacao: estado.pontuacao,
+  });
+
   const { data, error } = await supabaseClient.rpc("obter_ranking", {
     p_quiz_id: estado.quizAtual.id,
   });
@@ -400,7 +446,8 @@ async function carregarEExibirRanking() {
   listaRanking.innerHTML = "";
   rankingOrdenado.forEach((item, idx) => {
     const li = document.createElement("li");
-    li.className = "item-ranking" + (item.id === estado.jogadorId ? " destaque" : "");
+    li.className =
+      "item-ranking" + (item.id === estado.jogadorId ? " destaque" : "");
     li.innerHTML = `
       <span>#${idx + 1} ${escaparHtml(item.nome)}</span>
       <span>${item.pontuacao} pts</span>
@@ -433,7 +480,9 @@ function sincronizarPerguntaAtualDoDom() {
     pergunta.enunciado = inputEnunciado.value;
   }
 
-  const linhas = [...palcoPerguntaCriador.querySelectorAll(".card-opcao-criador")];
+  const linhas = [
+    ...palcoPerguntaCriador.querySelectorAll(".card-opcao-criador"),
+  ];
   if (linhas.length) {
     pergunta.opcoes = linhas.map((linha) => ({
       texto: linha.querySelector(".input-op-texto").value,
@@ -497,11 +546,14 @@ function renderizarEtapaCriador() {
     </div>
   `;
 
-  const listaOpcoes = palcoPerguntaCriador.querySelector(".lista-opcoes-criador");
+  const listaOpcoes = palcoPerguntaCriador.querySelector(
+    ".lista-opcoes-criador",
+  );
 
   pergunta.opcoes.forEach((op, opIndex) => {
     const card = document.createElement("div");
-    card.className = "card-opcao-criador" + (op.eh_correta ? " opcao-marcada-correta" : "");
+    card.className =
+      "card-opcao-criador" + (op.eh_correta ? " opcao-marcada-correta" : "");
     card.innerHTML = `
       <div class="topo-opcao-criador">
         <label class="label-correta">
@@ -558,23 +610,30 @@ function renderizarEtapaCriador() {
     listaOpcoes.appendChild(card);
   });
 
-  palcoPerguntaCriador.querySelector(".input-enunciado").addEventListener("input", (e) => {
-    pergunta.enunciado = e.target.value;
-  });
+  palcoPerguntaCriador
+    .querySelector(".input-enunciado")
+    .addEventListener("input", (e) => {
+      pergunta.enunciado = e.target.value;
+    });
 
-  palcoPerguntaCriador.querySelector(".btn-add-op").addEventListener("click", () => {
-    sincronizarPerguntaAtualDoDom();
-    if (pergunta.opcoes.length >= MAX_OPCOES) return;
-    pergunta.opcoes.push(criarOpcaoVazia(false));
-    renderizarEtapaCriador();
-  });
+  palcoPerguntaCriador
+    .querySelector(".btn-add-op")
+    .addEventListener("click", () => {
+      sincronizarPerguntaAtualDoDom();
+      if (pergunta.opcoes.length >= MAX_OPCOES) return;
+      pergunta.opcoes.push(criarOpcaoVazia(false));
+      renderizarEtapaCriador();
+    });
 
   const btnRemPerg = palcoPerguntaCriador.querySelector(".btn-rem-perg");
   if (btnRemPerg) {
     btnRemPerg.addEventListener("click", () => {
       rascunhoQuiz.perguntas.splice(idx, 1);
       if (rascunhoQuiz.indiceAtual >= rascunhoQuiz.perguntas.length) {
-        rascunhoQuiz.indiceAtual = Math.max(0, rascunhoQuiz.perguntas.length - 1);
+        rascunhoQuiz.indiceAtual = Math.max(
+          0,
+          rascunhoQuiz.perguntas.length - 1,
+        );
       }
       renderizarEtapaCriador();
     });
@@ -649,16 +708,19 @@ async function salvarNovoQuiz() {
     const urlBase = `${window.location.origin}${window.location.pathname}`;
     const linkFinal = `${urlBase}?quiz=${encodeURIComponent(data.slug)}`;
     const msgWhats = encodeURIComponent(
-      `Bora jogar o "${titulo}"? Tenta fazer mais pontos que eu: ${linkFinal}`
+      `Bora jogar o "${titulo}"? Tenta fazer mais pontos que eu: ${linkFinal}`,
     );
 
     inputLinkGerado.value = linkFinal;
     if (btnAbrirQuizCriado) btnAbrirQuizCriado.href = linkFinal;
-    if (btnWhatsappLink) btnWhatsappLink.href = `https://wa.me/?text=${msgWhats}`;
+    if (btnWhatsappLink)
+      btnWhatsappLink.href = `https://wa.me/?text=${msgWhats}`;
     boxLinkCriado.classList.remove("escondido");
   } catch (err) {
     console.error(err);
-    alert("Erro ao criar quiz. Verifique se rodou o SQL atualizado no Supabase.");
+    alert(
+      "Erro ao criar quiz. Verifique se rodou o SQL atualizado no Supabase.",
+    );
   } finally {
     btnSalvarQuiz.disabled = false;
   }
@@ -717,6 +779,16 @@ if (btnIniciar) {
     btnIniciar.disabled = true;
 
     try {
+      const registroExistente = lerRegistroDispositivo(estado.quizAtual);
+      if (registroExistente) {
+        estado.jogadorId = registroExistente.jogadorId;
+        estado.nomeJogador = registroExistente.nomeJogador || nome;
+        estado.pontuacao = registroExistente.pontuacao ?? 0;
+        await carregarEExibirRanking();
+        btnIniciar.disabled = false;
+        return;
+      }
+
       const [jogadorId, perguntas] = await Promise.all([
         supabaseClient
           .rpc("iniciar_quiz", { p_nome: nome, p_quiz_id: estado.quizAtual.id })
@@ -753,8 +825,18 @@ if (btnIniciar) {
 
 if (btnConfirmar) btnConfirmar.addEventListener("click", confirmarResposta);
 
+function limparRegistroDispositivo(quiz) {
+  try {
+    localStorage.removeItem(obterChaveDispositivoQuiz(quiz));
+  } catch (err) {
+    console.warn("Não foi possível limpar o localStorage:", err);
+  }
+}
+
 if (btnJogarNovamente) {
   btnJogarNovamente.addEventListener("click", () => {
+    
+    limparRegistroDispositivo(estado.quizAtual);
     inputNome.value = "";
     btnIniciar.disabled = false;
     pararMusicaQuiz();
@@ -763,7 +845,8 @@ if (btnJogarNovamente) {
 }
 
 if (btnAbrirCriador) btnAbrirCriador.addEventListener("click", abrirCriador);
-if (btnVoltarRanking) btnVoltarRanking.addEventListener("click", () => mostrarTela("ranking"));
+if (btnVoltarRanking)
+  btnVoltarRanking.addEventListener("click", () => mostrarTela("ranking"));
 if (btnSalvarQuiz) btnSalvarQuiz.addEventListener("click", salvarNovoQuiz);
 
 if (btnCopiarLink) {
@@ -783,7 +866,7 @@ if (btnWhatsappLink) {
     const titulo = inputTituloNovoQuiz.value.trim() || "meu quiz";
     const linkFinal = inputLinkGerado.value;
     const msgWhats = encodeURIComponent(
-      `Bora jogar o "${titulo}"? Tenta fazer mais pontos que eu: ${linkFinal}`
+      `Bora jogar o "${titulo}"? Tenta fazer mais pontos que eu: ${linkFinal}`,
     );
     btnWhatsappLink.href = `https://wa.me/?text=${msgWhats}`;
   });
